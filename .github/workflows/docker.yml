@@ -28,14 +28,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Construir Imagen
+      - name: Construir y Publicar Imagen
         run: |
+          # Convertir el dueño del repositorio a minúsculas usando Bash
+          REPO_OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          
+          echo "Construyendo imagen para el usuario: $REPO_OWNER"
+          
+          # Construir la imagen con los nombres en minúsculas
           docker build \
-          -t ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} \
-          -t ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest \
-          .
-
-      - name: Publicar Imagen
-        run: |
-          docker push ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
-          docker push ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest
+            -t ghcr.io/${REPO_OWNER}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} \
+            -t ghcr.io/${REPO_OWNER}/${{ env.IMAGE_NAME }}:latest \
+            .
+            
+          # Publicar la imagen
+          docker push ghcr.io/${REPO_OWNER}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          docker push ghcr.io/${REPO_OWNER}/${{ env.IMAGE_NAME }}:latest
